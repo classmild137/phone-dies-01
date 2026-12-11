@@ -39,7 +39,12 @@ def main():
         path = sys.argv[1]
     else:
         path = os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    # A bare filename (python3 main.py entry.txt) has no directory part:
+    # makedirs("") raises FileNotFoundError, so only create it when
+    # the path actually names one.
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(LINE + "\n")
     os.chmod(path, 0o644)
